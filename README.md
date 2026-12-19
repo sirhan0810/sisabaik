@@ -1,44 +1,42 @@
-# Integrasi Chapter 10 — Full Stack SisaBaik
+# Penyelarasan Bab 10 — Integrasi End-to-End SisaBaik
 
-## 1. Ringkasan
+## 1. Gambaran Umum
 
-Chapter 10 mengintegrasikan frontend Vue 3 dengan backend Express dan database PostgreSQL pada aplikasi SisaBaik.
+Bab 10 menyatukan antarmuka Vue 3 dengan layanan Express serta basis data PostgreSQL pada platform SisaBaik. Cakupan integrasinya meliputi:
 
-Integrasi ini mencakup:
+- Manajemen sesi dan kredensial pengguna.
+- Pendaftaran serta masuk akun untuk pembeli maupun mitra penyedia.
+- Pengaturan profil usaha dan kurasi/verifikasi penyedia.
+- Etalase penawaran pangan.
+- Pembuatan, pembaruan, serta administrasi daftar penawaran.
+- Pemesanan dan orkestrasi transaksi.
+- Proses pembatalan, penolakan, serah-terima, dan pelunasan.
+- Panel kendali khusus pembeli dan penyedia.
+- Validasi payload serta penanganan error API.
 
-- Pengelolaan sesi pengguna dan autentikasi.
-- Registrasi dan login pembeli maupun penyedia.
-- Pengelolaan profil dan verifikasi penyedia.
-- Katalog penawaran makanan.
-- Pembuatan, pengubahan, dan pengelolaan penawaran.
-- Pemesanan dan pengelolaan transaksi.
-- Pembatalan, penolakan, pengambilan, dan pembayaran pesanan.
-- Dashboard pembeli dan penyedia.
-- Validasi data dan penanganan kesalahan API.
+Di sisi klien, aplikasi diracik memakai Vue 3 dan Vite; sementara sisi server memakai Express yang terhubung ke PostgreSQL.
 
-Frontend menggunakan Vue 3 dan Vite, sedangkan backend menggunakan Express dengan PostgreSQL sebagai database.
+## 2. Stack Teknologi
 
-## 2. Teknologi yang Digunakan
-
-| Teknologi | Fungsi |
+| Komponen | Peran |
 |---|---|
-| Node.js | Runtime JavaScript |
-| npm | Pengelola dependensi |
-| Vue 3 | Framework frontend |
-| Vite | Development server dan build frontend |
-| Vue Router | Pengelolaan navigasi halaman |
-| Express | Backend API |
-| PostgreSQL | Database aplikasi |
-| pgAdmin | Pengelolaan dan pemeriksaan database |
+| Node.js | Lingkungan eksekusi JavaScript |
+| npm | Manajer paket |
+| Vue 3 | Pustaka UI frontend |
+| Vite | Server pengembangan dan bundler frontend |
+| Vue Router | Pengaturan rute antarmuka |
+| Express | Kerangka API backend |
+| PostgreSQL | Sistem basis data utama |
+| pgAdmin | Utilitas inspeksi dan administrasi basis data |
 
-Versi Node.js dan npm yang digunakan saat pengerjaan:
+Versi rilis yang dipakai selama pengembangan:
 
 - Node.js: 24.19.0
 - npm: 11.9.0
 
-## 3. Struktur Proyek
+## 3. Tata Letak Direktori
 
-Struktur utama proyek:
+Garis besar struktur repositori:
 
 ```text
 sisabaik-api/
@@ -66,13 +64,11 @@ sisabaik-api/
 └── README.md
 ```
 
-Frontend dan backend memiliki dependensi masing-masing. Instalasi dependensi frontend dilakukan di dalam folder `frontend`, sedangkan instalasi dependensi backend dilakukan dari folder utama proyek.
+Kedua lapisan memiliki pohon dependensi terpisah: pemasangan paket frontend dijalankan di direktori `frontend`, sedangkan paket backend dipasang dari akar repositori.
 
-## 4. Konfigurasi Lingkungan
+## 4. Pengaturan Variabel Lingkungan
 
-Backend menggunakan file `.env` untuk menyimpan konfigurasi lingkungan lokal.
-
-Variabel yang digunakan:
+Konfigurasi lokal backend ditempatkan pada berkas `.env` dengan skema berikut:
 
 ```env
 PORT=3000
@@ -89,67 +85,67 @@ TRUST_PROXY_HOPS=0
 PGSSL=disable
 ```
 
-**Catatan:**
+**Ketentuan penting:**
 
-- `PGPASSWORD` diisi dengan kata sandi PostgreSQL lokal.
-- `JWT_SECRET` diisi dengan secret untuk autentikasi.
-- Nilai rahasia tidak boleh dimasukkan ke Git, README, atau dibagikan melalui tangkapan layar.
-- File `.env` tetap disimpan secara lokal dan tidak dimasukkan ke commit.
+- Isi `PGPASSWORD` dengan kredensial PostgreSQL lokal.
+- Isi `JWT_SECRET` dengan kunci rahasia penandatanganan token.
+- Hindari menuliskan kredensial atau secret ke Git, dokumentasi, maupun tangkapan layar.
+- Pertahankan `.env` tetap lokal dan keluarkan dari riwayat commit.
 
-## 5. Instalasi Dependensi
+## 5. Pemasangan Dependensi
 
-### Backend
+### Sisi Backend
 
-Jalankan dari folder utama proyek:
+Dari folder root proyek:
 
 ```powershell
 npm ci
 ```
 
-### Frontend
+### Sisi Frontend
 
-Jalankan dari folder utama proyek:
+Dari folder root proyek:
 
 ```powershell
 npm --prefix frontend ci
 ```
 
-Perintah `npm ci` digunakan untuk memasang dependensi berdasarkan lockfile agar versi dependensi tetap konsisten.
+Pemakaian `npm ci` memastikan instalasi mengacu ketat pada lockfile agar hasil antar-mesin seragam.
 
-## 6. Menjalankan Aplikasi dalam Mode Development
+## 6. Menjalankan Mode Pengembangan
 
-### Menjalankan backend
+### Menyalakan server API
 
-Dari folder utama proyek:
+Di direktori utama:
 
 ```powershell
 npm run dev
 ```
 
-Backend berjalan pada:
+Alamat layanan:
 
 ```text
 http://127.0.0.1:3000/
 ```
 
-### Menjalankan frontend
+### Menyalakan antarmuka
 
-Buka terminal baru:
+Di jendela terminal terpisah:
 
 ```powershell
 cd frontend
 npm run dev
 ```
 
-Frontend berjalan pada:
+Alamat antarmuka:
 
 ```text
 http://127.0.0.1:5173/
 ```
 
-### Konfigurasi proxy
+### Penerusan proxy
 
-Frontend menggunakan konfigurasi proxy Vite untuk meneruskan permintaan `/api` ke backend:
+Vite dikonfigurasi untuk membelokkan request `/api` ke server Express:
 
 ```text
 Frontend: http://127.0.0.1:5173/
@@ -157,147 +153,110 @@ Backend:  http://127.0.0.1:3000/
 API:      /api
 ```
 
-Penggunaan host `127.0.0.1` secara konsisten membantu menghindari perbedaan host ketika menguji cookie, sesi, dan koneksi aplikasi.
+Konsistensi penggunaan `127.0.0.1` meminimalkan friksi *origin/host* saat menguji cookie, sesi, dan konektivitas.
 
-## 7. Pengelolaan Sesi dan API
+## 7. Sesi, Klien HTTP, dan Pengambilan Data
 
-### Pengelolaan sesi
+### Manajemen sesi
 
-File:
+Berkas:
 
 ```text
 frontend/src/lib/sesi.js
 ```
 
-File ini mengelola:
+Cakupannya meliputi:
 
-- Data pengguna yang sedang login.
+- Identitas pengguna aktif.
 - Access token.
-- Pesan status sesi.
-- Status logout.
-- Versi sesi untuk mencegah respons dari sesi lama mengubah sesi baru.
+- Indikator status sesi.
+- Penanda logout.
+- *Generation/version counter* agar respons usang tidak menimpa sesi baru.
 
-Sesi disimpan dalam memori aplikasi. Karena itu, pemuatan ulang halaman dapat menghilangkan sesi login dan pengguna perlu login kembali.
+Karena berdiam di memori runtime, *refresh* browser akan memutus sesi dan mewajibkan login ulang.
 
-### API helper
+### Utilitas API
 
-File:
+Berkas:
 
 ```text
 frontend/src/lib/api.js
 ```
 
-API helper bertanggung jawab untuk:
+Tugas utamanya:
 
-- Mengirim permintaan HTTP ke backend.
-- Menambahkan header autentikasi jika diperlukan.
-- Mengirim data JSON.
-- Memeriksa format respons.
-- Menangani HTTP error.
-- Menangani kegagalan jaringan.
-- Menghapus sesi ketika menerima respons autentikasi yang tidak berlaku.
+- Mengirimkan permintaan HTTP ke server.
+- Menyisipkan header otorisasi bila diperlukan.
+- Melakukan serialisasi JSON.
+- Memvalidasi bentuk respons.
+- Menangani kegagalan HTTP dan gangguan jaringan.
+- Membersihkan sesi saat token/autentikasi dinyatakan tidak sah.
 
-Kesalahan API dikelola menggunakan `ApiError` dan `pesanError()`.
+Error dinormalisasi lewat `ApiError` dan `pesanError()`.
 
-### Composable pembacaan data
+### Composable pembacaan
 
-File:
+Berkas:
 
 ```text
 frontend/src/composables/useBaca.js
 ```
 
-Composable ini mengelola proses pembacaan data, termasuk:
+Mengorkestrasi siklus fetch data, mencakup:
 
-- Status loading.
-- Data hasil permintaan.
-- Pesan kesalahan.
-- Pembatalan permintaan sebelumnya.
-- Pencegahan respons lama menggantikan data terbaru.
+- Status *loading*.
+- Muatan hasil.
+- Pesan error.
+- Pembatalan request sebelumnya (*abort*).
+- Perlindungan terhadap *race condition* dari respons lama.
 
-## 8. Navigasi dan Halaman
+## 8. Rute dan Tampilan
 
-Navigasi aplikasi menggunakan Vue Router dengan hash history.
+Penghalaan memakai Vue Router dengan strategi *hash history* melalui `frontend/src/router/index.js`.
 
-File utama:
-
-```text
-frontend/src/router/index.js
-```
-
-Halaman yang tersedia:
-
-| Halaman | Fungsi |
+| Tampilan | Kegunaan |
 |---|---|
-| Katalog | Menampilkan penawaran yang tersedia |
-| Login | Autentikasi pengguna |
-| Daftar | Registrasi akun baru |
-| Profil Penyedia | Pengelolaan profil usaha |
-| Penawaran Saya | Pengelolaan penawaran milik penyedia |
-| Pesanan | Daftar pesanan pengguna |
-| Detail Pesanan | Informasi dan tindakan pada pesanan |
-| Dashboard | Ringkasan aktivitas pengguna |
-| Akses Ditolak | Informasi ketika peran tidak sesuai |
-| Halaman Tidak Ditemukan | Penanganan alamat yang tidak tersedia |
+| Katalog | Etalase penawaran aktif |
+| Login | Masuk ke akun terdaftar |
+| Daftar | Pembuatan akun baru |
+| Profil Penyedia | Pengaturan identitas usaha |
+| Penawaran Saya | Manajemen item milik penyedia |
+| Pesanan | Rekap pesanan pengguna |
+| Detail Pesanan | Rincian dan aksi transaksi |
+| Dashboard | Ringkasan metrik sesuai peran |
+| Akses Ditolak | Pemberitahuan pelanggaran otorisasi |
+| Halaman Tidak Ditemukan | Fallback untuk rute tidak valid |
 
-Router menerapkan pemeriksaan autentikasi, peran pengguna, dan status verifikasi penyedia.
+Setiap navigasi melewati *guard* yang menilai status login, peran, serta kelayakan verifikasi penyedia.
 
-## 9. Registrasi dan Autentikasi
+## 9. Pendaftaran dan Otorisasi
 
-Registrasi tersedia untuk dua jenis pengguna:
+Alur registrasi mengakomodasi dua tipe akun: pembeli dan penyedia. Validasi awal di klien tetap dikunci ulang di server.
 
-- Pembeli.
-- Penyedia.
-
-Validasi registrasi dilakukan pada frontend dan tetap harus diperiksa oleh backend.
-
-Ketentuan validasi yang diterapkan:
+Aturan validasi:
 
 - Nama lengkap: 2–100 karakter.
-- Email: format email yang valid.
-- Kata sandi: minimal 15 karakter dan maksimal 72 byte.
-- Konfirmasi kata sandi harus sama.
-- Penyedia harus mengisi informasi usaha, alamat, dan nomor telepon.
+- Email: sesuai format baku.
+- Kata sandi: minimal 15 karakter, maksimal 72 byte.
+- Konfirmasi kata sandi: wajib identik.
+- Penyedia: wajib melengkapi detail usaha, alamat, dan kontak telepon.
 
-Pemberian peran dan status verifikasi tetap menjadi tanggung jawab server.
+Penetapan peran maupun status verifikasi dikendalikan penuh oleh backend. Penyedia baru harus lolos tinjauan sebelum membuka akses pengelolaan penawaran.
 
-Akun penyedia yang baru didaftarkan harus melalui proses peninjauan sebelum dapat mengelola penawaran.
+## 10. Administrasi Penawaran
 
-## 10. Pengelolaan Penawaran
+Penyedia terverifikasi dapat mengatur katalognya di menu Penawaran Saya, termasuk:
 
-Penyedia yang telah terverifikasi dapat mengelola penawaran melalui halaman Penawaran Saya.
+- Membuat dan menyunting penawaran.
+- Menetapkan harga acuan dan harga diskon.
+- Mengatur stok, satuan, serta masa berlaku.
+- Mengunggah foto produk.
 
-Fitur yang tersedia:
+Pembaruan menerapkan *optimistic concurrency* berbasis versi; jika bentrok, server merespons HTTP `409` sehingga pengguna harus memuat ulang data terbaru sebelum menyimpan ulang. Mutasi stok sepenuhnya berada di backend—bukan kalkulasi sisi klien.
 
-- Membuat penawaran.
-- Mengubah penawaran.
-- Mengatur harga normal.
-- Mengatur harga penawaran.
-- Mengatur stok.
-- Mengatur satuan.
-- Mengatur masa berlaku.
-- Mengunggah foto penawaran.
+## 11. Etalase dan Pembuatan Pesanan
 
-Pengubahan penawaran menggunakan informasi versi untuk mencegah perubahan data yang sudah kedaluwarsa.
-
-Jika terjadi konflik versi, server dapat mengembalikan HTTP `409`. Pengguna perlu memuat data terbaru dan memeriksa kembali perubahan sebelum menyimpan ulang.
-
-Stok dikelola oleh backend. Frontend tidak boleh mengurangi stok secara manual setelah transaksi.
-
-## 11. Katalog dan Pemesanan
-
-Katalog menampilkan penawaran yang tersedia untuk pembeli.
-
-Fitur katalog meliputi:
-
-- Pencarian penawaran.
-- Filter kategori.
-- Paginasi.
-- Pengambilan data melalui API.
-
-Pembeli dapat membuat pesanan dengan mengirimkan identitas penawaran dan kuantitas.
-
-Contoh struktur data pemesanan:
+Halaman katalog mendukung pencarian kata kunci, penyaringan kategori, paginasi, serta *fetching* berbasis API. Pemesanan cukup mengirim ID penawaran dan jumlah unit:
 
 ```json
 {
@@ -310,83 +269,58 @@ Contoh struktur data pemesanan:
 }
 ```
 
-Harga dan total transaksi dihitung serta divalidasi oleh backend. Frontend tidak mengirimkan harga buatan sendiri.
+Seluruh kalkulasi harga, total, *snapshot* harga, validasi stok, pengurangan kuota, maupun *restock* idempoten saat pembatalan/penolakan diproses di backend. Ketidakcukupan atau bentrokan stok memicu status `409`.
 
-Backend bertanggung jawab terhadap:
+## 12. Siklus Hidup Transaksi
 
-- Pemeriksaan ketersediaan stok.
-- Validasi kuantitas.
-- Penyimpanan detail transaksi.
-- Snapshot harga saat pesanan dibuat.
-- Pengurangan stok.
-- Pengembalian stok ketika pembatalan atau penolakan yang memenuhi ketentuan.
+Urutan pemrosesan pesanan:
 
-Konflik stok dapat menghasilkan respons `409`.
+1. Pembeli mengajukan pesanan.
+2. Penyedia menyetujui atau menolak.
+3. Penyedia menandai siap diambil.
+4. Serah-terima dan pencatatan pembayaran dilakukan sesuai skema.
+5. Pesanan ditutup sebagai selesai.
 
-## 12. Alur Pesanan
+Pembatalan oleh pembeli hanya berlaku sebelum konfirmasi sesuai aturan, sedangkan penolakan oleh penyedia mengikuti kondisi transaksi.
 
-Alur transaksi mencakup beberapa tahap:
+### Transaksi berbayar
 
-1. Pembeli membuat pesanan.
-2. Penyedia menerima atau menolak pesanan.
-3. Penyedia menandai pesanan siap diambil.
-4. Pengambilan dan pembayaran dicatat sesuai jenis transaksi.
-5. Pesanan diselesaikan.
+Penyelesaian mensyaratkan konfirmasi serah-terima sekaligus bukti penerimaan dana.
 
-Pembeli dapat membatalkan pesanan sebelum pesanan dikonfirmasi sesuai aturan sistem.
+### Transaksi gratis
 
-Penyedia dapat menolak pesanan sesuai kondisi dan aturan transaksi.
+Item Rp0 tidak menghasilkan arus kas masuk/keluar, namun tetap dapat tercatat pada metrik unit terdistribusi.
 
-Pengembalian stok ditangani oleh backend agar tidak terjadi pengembalian stok berulang.
+## 13. Ringkasan Dashboard
 
-### Pesanan berbayar
+Metrik disusun menurut peran dan ditarik langsung dari endpoint backend (bukan agregasi ulang di klien).
 
-Pesanan berbayar harus memiliki konfirmasi penyerahan makanan dan penerimaan pembayaran sebelum diselesaikan.
+### Sisi pembeli
 
-### Pesanan gratis
+- Total belanja pada transaksi lunas dan selesai.
+- Selisih hemat (harga normal vs harga penawaran).
+- Volume unit yang diterima.
 
-Pesanan dengan harga penawaran Rp0 tidak menghasilkan pendapatan atau pengeluaran uang. Namun, unit produk yang didistribusikan tetap dapat dihitung dalam metrik dashboard.
+### Sisi penyedia
 
-## 13. Dashboard
+- Pendapatan dari pesanan berbayar yang tuntas.
+- Valuasi harga normal atas unit tersalurkan.
+- Nilai potongan/penghematan.
+- Total unit terdistribusi.
 
-Dashboard menyediakan informasi berdasarkan peran pengguna.
+Pesanan berstatus *pending* atau siap ambil belum masuk hitungan selesai. Item gratis tidak menambah pendapatan/pengeluaran, tetapi dapat memengaruhi volume unit dan nilai normal sesuai rumus server.
 
-### Dashboard pembeli
+## 14. Skema dan Migrasi PostgreSQL
 
-Menampilkan ringkasan seperti:
-
-- Pengeluaran transaksi yang telah selesai dan tercatat pembayarannya.
-- Penghematan berdasarkan harga normal dan harga penawaran.
-- Jumlah unit produk yang diterima.
-
-### Dashboard penyedia
-
-Menampilkan ringkasan seperti:
-
-- Pendapatan transaksi berbayar yang telah selesai.
-- Nilai normal produk yang didistribusikan.
-- Diskon atau nilai penghematan.
-- Jumlah unit produk yang didistribusikan.
-
-Pesanan yang masih menunggu konfirmasi atau siap diambil tidak dihitung sebagai transaksi selesai.
-
-Pesanan gratis tidak menambah pendapatan atau pengeluaran, tetapi dapat memengaruhi jumlah unit dan nilai normal produk yang didistribusikan sesuai aturan perhitungan dashboard.
-
-Dashboard mengambil data dari backend, bukan menghitung ulang transaksi berdasarkan data lokal frontend.
-
-## 14. Database dan Migrasi
-
-Database menggunakan PostgreSQL.
-
-Migrasi integrasi dilakukan menggunakan:
+Migrasi diterapkan lewat:
 
 ```powershell
 npm run db:migrate
 ```
 
-Migrasi tersebut menyiapkan kebutuhan autentikasi dan alur transaksi dengan mempertahankan data serta kata sandi lama.
+Perintah ini menyiapkan struktur autentikasi dan transaksi tanpa menghapus data maupun kredensial yang sudah ada.
 
-Tabel utama yang diperiksa:
+Entitas inti yang diverifikasi:
 
 - `detail_pesanan`
 - `pengambilan`
@@ -395,163 +329,127 @@ Tabel utama yang diperiksa:
 - `penyedia`
 - `pesanan`
 
-Kolom tambahan yang diperiksa meliputi:
+Kolom tambahan yang dipantau:
 
 - `penawaran.versi`
 - `penawaran.foto`
 - `pesanan.status_pembayaran`
 - `detail_pesanan.nama_penawaran`
 
-Pemeriksaan database dilakukan menggunakan pgAdmin dan query SELECT.
+Verifikasi memakai pgAdmin dan kueri `SELECT`. Perubahan status transaksi wajib melalui alur aplikasi, bukan manipulasi SQL langsung.
 
-Perubahan status pesanan dilakukan melalui aplikasi, bukan dengan mengubah data transaksi secara langsung melalui SQL.
+## 15. Validasi dan Uji Integrasi
 
-## 15. Pengujian Integrasi
+Uji end-to-end dijalankan secara lokal mencakup server, UI, dan PostgreSQL.
 
-Pengujian dilakukan pada lingkungan lokal menggunakan backend, frontend, dan database PostgreSQL.
+### Matriks hasil uji
 
-### Hasil pemeriksaan yang telah dilakukan
-
-| Pengujian | Hasil |
+| Skenario | Status |
 |---|---|
-| Backend berjalan | Berhasil |
-| Koneksi database | Berhasil |
-| Endpoint `/api/health` | Berhasil |
-| Respons API tanpa autentikasi | Menghasilkan `AUTH_REQUIRED` |
-| Proxy Vite ke backend | Berhasil |
-| Frontend dapat dibuka | Berhasil |
-| Akses halaman pesanan sebagai guest | Dialihkan ke login |
-| Registrasi dan login pembeli | Berhasil |
-| Registrasi dan login penyedia | Berhasil |
-| Verifikasi akun penyedia | Berhasil |
-| Pembuatan tiga penawaran | Berhasil |
-| Pengubahan harga penawaran | Berhasil |
-| Pencarian katalog | Berhasil |
-| Filter kategori dan paginasi | Berhasil |
-| Pembuatan pesanan berbayar | Berhasil |
-| Pembatalan pesanan pembeli | Berhasil |
-| Penerimaan pesanan penyedia | Berhasil |
-| Penandaan pesanan siap diambil | Berhasil |
-| Validasi pengambilan dan pembayaran | Berhasil |
-| Penyelesaian pesanan berbayar | Berhasil |
-| Pemeriksaan dashboard pembeli | Sesuai hasil yang diharapkan |
-| Pemeriksaan dashboard penyedia | Sesuai hasil yang diharapkan |
-| Penolakan pesanan gratis | Berhasil |
-| Penyelesaian pesanan gratis | Berhasil |
-| Pemeriksaan dashboard untuk pesanan gratis | Sesuai hasil yang diharapkan |
-| Build frontend | Berhasil |
-| Preview frontend | Berhasil |
-| Build aplikasi melalui root project | Berhasil |
-| Menjalankan aplikasi melalui `start:local` | Berhasil |
+| Server API aktif | Lulus |
+| Koneksi PostgreSQL | Lulus |
+| Cek `/api/health` | Lulus |
+| Request tanpa kredensial | Mengembalikan `AUTH_REQUIRED` |
+| Proxy Vite ke backend | Lulus |
+| Akses awal frontend | Lulus |
+| Rute pesanan oleh guest | Terarah ke login |
+| Registrasi & login pembeli | Lulus |
+| Registrasi & login penyedia | Lulus |
+| Verifikasi akun penyedia | Lulus |
+| Pembuatan 3 penawaran | Lulus |
+| Revisi harga penawaran | Lulus |
+| Pencarian katalog | Lulus |
+| Filter kategori & paginasi | Lulus |
+| Order berbayar | Lulus |
+| Pembatalan oleh pembeli | Lulus |
+| Persetujuan oleh penyedia | Lulus |
+| Status siap diambil | Lulus |
+| Validasi serah-terima & bayar | Lulus |
+| Penyelesaian order berbayar | Lulus |
+| Dashboard pembeli | Sesuai ekspektasi |
+| Dashboard penyedia | Sesuai ekspektasi |
+| Penolakan order gratis | Lulus |
+| Penyelesaian order gratis | Lulus |
+| Dashboard order gratis | Sesuai ekspektasi |
+| Build frontend | Lulus |
+| Preview frontend | Lulus |
+| Build dari root | Lulus |
+| Eksekusi lewat `start:local` | Lulus |
 
-### Contoh perhitungan transaksi
+### Simulasi perhitungan (Paket Roti Integrasi)
 
-Pengujian menggunakan penawaran Paket Roti Integrasi:
+- Harga awal: Rp20.000
+- Harga revisi: Rp7.000
+- Kuantitas: 2 paket
 
-- Harga normal: Rp20.000.
-- Harga penawaran setelah perubahan: Rp7.000.
-- Kuantitas: 2 paket.
-
-Hasil perhitungan:
-
-| Komponen | Nilai |
+| Metrik | Nominal / Jumlah |
 |---|---:|
-| Total harga normal | Rp40.000 |
-| Total transaksi | Rp14.000 |
-| Penghematan | Rp26.000 |
+| Subtotal harga normal | Rp40.000 |
+| Total bayar | Rp14.000 |
+| Total hemat | Rp26.000 |
 | Stok awal | 5 |
-| Stok setelah pemesanan | 3 |
+| Sisa stok | 3 |
 
-Perhitungan tersebut menggunakan harga dan kuantitas yang tersimpan pada transaksi.
+Angka dihitung dari *snapshot* harga dan kuantitas yang tercatat di transaksi.
 
-## 16. Build dan Preview
+## 16. Kompilasi dan Mode Preview
 
-### Build frontend
+### Build UI
 
-Dari folder frontend:
+Di dalam `frontend`:
 
 ```powershell
 npm run build
 ```
 
-Perintah ini menghasilkan folder:
+Output tersimpan di `frontend/dist/`.
 
-```text
-frontend/dist/
-```
+### Preview hasil build
 
-### Preview frontend
-
-Masih dari folder frontend:
+Masih di `frontend`:
 
 ```powershell
 npm run preview
 ```
 
-Preview tersedia melalui:
+Tersedia di `http://127.0.0.1:4173/`.
 
-```text
-http://127.0.0.1:4173/
-```
-
-### Build dari root project
-
-Dari folder utama:
+### Build dari akar proyek
 
 ```powershell
 npm run build
 ```
 
-Perintah tersebut menjalankan proses build frontend.
+Memicu kompilasi frontend dari root.
 
-### Menjalankan aplikasi lokal melalui Express
-
-Dari folder utama:
+### Menjalankan bundel lewat Express
 
 ```powershell
 npm run start:local
 ```
 
-Aplikasi dapat diakses melalui:
+Dapat dibuka di `http://127.0.0.1:3000/` (Express melayani aset statis hasil build sekaligus API). Hindari menjalankan `npm run dev` backend bersamaan dengan `start:local` pada port yang sama.
 
-```text
-http://127.0.0.1:3000/
-```
+## 17. Batasan Implementasi
 
-Pada mode ini, Express menyajikan frontend hasil build sekaligus menyediakan backend API.
+1. Sesi di memori hilang saat *refresh*.
+2. Belum terhubung ke *payment gateway* eksternal.
+3. Pencatatan bayar masih mengandalkan konfirmasi internal.
+4. Verifikasi email belum tersedia.
+5. Fitur pemulihan/reset sandi belum ada.
+6. Pembaruan UI belum bersifat *real-time*.
+7. Metrik dashboard bergantung pada catatan tersimpan dan aturan server.
+8. Uji lokal belum merepresentasikan audit keamanan maupun *load test* produksi.
 
-Jangan menjalankan backend development dan `start:local` secara bersamaan jika keduanya menggunakan port yang sama.
+## 18. Praktik Keamanan
 
-## 17. Keterbatasan Aplikasi
+- Token dan kredensial tidak dipublikasikan di dokumentasi/README.
+- Validasi dan otorisasi per peran ditegakkan di backend.
+- Akses kelola penawaran dibatasi untuk penyedia terverifikasi.
+- Visibilitas pesanan mengikuti kepemilikan/hak akses.
+- Konflik versi dan stok diselesaikan di server.
+- `.env`, `node_modules`, serta artefak build dikecualikan dari commit.
 
-Beberapa keterbatasan implementasi yang perlu diketahui:
+## 19. Penutup
 
-1. Sesi frontend disimpan dalam memori sehingga login perlu dilakukan kembali setelah halaman dimuat ulang.
-2. Belum tersedia integrasi payment gateway.
-3. Pembayaran dicatat melalui konfirmasi pada aplikasi.
-4. Belum tersedia fitur verifikasi email.
-5. Belum tersedia fitur reset kata sandi.
-6. Belum tersedia pembaruan data secara real-time.
-7. Dashboard mengikuti data transaksi yang telah disimpan dan aturan perhitungan backend.
-8. Pengujian pada lingkungan lokal tidak menggantikan pengujian keamanan dan beban pada lingkungan produksi.
-
-## 18. Keamanan dan Pengelolaan Data
-
-Beberapa prinsip yang diterapkan:
-
-- Token autentikasi tidak ditampilkan pada dokumentasi.
-- Kata sandi tidak disimpan dalam README.
-- Validasi transaksi dilakukan oleh backend.
-- Peran pengguna diperiksa sebelum mengakses halaman tertentu.
-- Penyedia harus terverifikasi untuk mengelola penawaran.
-- Data pesanan dibatasi berdasarkan hak akses pengguna.
-- Konflik versi dan stok ditangani oleh server.
-- File `.env`, `node_modules`, dan hasil build tidak dimasukkan ke commit.
-
-## 19. Kesimpulan
-
-Integrasi Chapter 10 menghubungkan frontend Vue 3, backend Express, dan database PostgreSQL menjadi aplikasi SisaBaik yang memiliki alur autentikasi, pengelolaan penawaran, pemesanan, pengambilan, pembayaran, serta dashboard berdasarkan peran pengguna.
-
-Build frontend dan build aplikasi melalui root project berhasil dijalankan. Aplikasi juga berhasil diuji melalui development server, preview, dan server lokal Express.
-
-Dengan demikian, integrasi full stack Chapter 10 telah mencapai tahap implementasi dan pengujian alur utama sesuai modul.
+Seluruh lapisan SisaBaik pada Bab 10—Vue 3, Express, dan PostgreSQL—telah terhubung dan teruji pada alur utama mulai dari autentikasi, katalog, transaksi, hingga dashboard. Proses build (mandiri maupun dari root) serta skenario run lokal telah berjalan sesuai target modul.
