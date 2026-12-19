@@ -182,7 +182,7 @@ async function logout() {
     </div>
     <div class="container footer-bottom">
       <p>© 2026 SisaBaik</p>
-      <p>Farel Muhammad Rafif - farel-rafif</p>
+      <p>M. Sirhan Dilsapid - sirhan0810</p>
     </div>
   </footer>
 </template>
